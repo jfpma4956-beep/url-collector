@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>URL Collector — kumpulkan URL dari banyak domain</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <p class="eyebrow">Alat bantu kerja</p>
+        <h1>Kumpulkan semua URL dari banyak domain sekaligus.</h1>
+        <p class="lede">
+          Masukkan satu atau beberapa alamat awal. Alat ini merayapi tautan, sitemap, dan halaman publik,
+          lalu menyusun daftar URL yang rapi untuk diekspor.
+        </p>
+      </header>
+
+      <main class="layout">
+        <section class="panel form-panel">
+          <form id="crawl-form">
+            <label class="field">
+              <span>URL atau domain awal</span>
+              <textarea
+                id="seeds"
+                name="seeds"
+                rows="6"
+                placeholder="https://example.com&#10;https://example.org&#10;wikipedia.org"
+                required
+              ></textarea>
+              <small>Satu per baris. Boleh tanpa https://. Tidak terbatas pada satu domain.</small>
+            </label>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Cakupan</span>
+                <select id="mode" name="mode">
+                  <option value="all" selected>Semua domain yang tertaut</option>
+                  <option value="same-domain">Domain awal + subdomain</option>
+                  <option value="same-origin">Hanya host yang sama persis</option>
+                  <option value="allowlist">Hanya domain di daftar izin</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Daftar izin domain</span>
+                <input id="allowlist" name="allowlist" type="text" placeholder="contoh.com, lain.org" />
+              </label>
+            </div>
+
+            <div class="grid-3">
+              <label class="field">
+                <span>Maks. halaman</span>
+                <input id="maxPages" name="maxPages" type="number" min="1" max="5000" value="150" />
+              </label>
+              <label class="field">
+                <span>Kedalaman</span>
+                <input id="maxDepth" name="maxDepth" type="number" min="0" max="8" value="3" />
+              </label>
+              <label class="field">
+                <span>Jeda (ms)</span>
+                <input id="delayMs" name="delayMs" type="number" min="0" max="10000" value="350" />
+              </label>
+            </div>
+
+            <div class="checks">
+              <label><input id="respectRobots" type="checkbox" checked /> Hormati robots.txt</label>
+              <label><input id="includeAssets" type="checkbox" checked /> Sertakan URL gambar/berkas</label>
+              <label><input id="followSitemaps" type="checkbox" checked /> Baca sitemap</label>
+              <label><input id="allowLocal" type="checkbox" /> Izinkan host lokal</label>
+            </div>
+
+            <div class="actions">
+              <button type="submit" id="start-btn" class="btn primary">Mulai kumpulkan</button>
+              <button type="button" id="pause-btn" class="btn" disabled>Jeda</button>
+              <button type="button" id="stop-btn" class="btn danger" disabled>Stop</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel status-panel">
+          <div class="stats">
+            <article>
+              <strong id="stat-found">0</strong>
+              <span>URL ditemukan</span>
+            </article>
+            <article>
+              <strong id="stat-crawled">0</strong>
+              <span>Halaman dicek</span>
+            </article>
+            <article>
+              <strong id="stat-domains">0</strong>
+              <span>Domain</span>
+            </article>
+            <article>
+              <strong id="stat-errors">0</strong>
+              <span>Gagal</span>
+            </article>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="status-text">Siap dipakai.</span>
+              <span id="queue-text">Antrean 0</span>
+            </div>
+            <div class="progress"><i id="progress-bar"></i></div>
+          </div>
+          <p class="note">
+            Gunakan hanya pada situs yang boleh Anda akses. Hormati ketentuan situs, batas permintaan, dan robots.txt.
+          </p>
+        </section>
+      </main>
+
+      <section class="panel results-panel">
+        <div class="results-head">
+          <div>
+            <h2>Hasil</h2>
+            <p id="result-count">Belum ada URL.</p>
+          </div>
+          <div class="results-tools">
+            <input id="filter" type="search" placeholder="Cari URL, domain, atau judul" />
+            <select id="domain-filter">
+              <option value="">Semua domain</option>
+            </select>
+            <button type="button" class="btn" id="export-txt" disabled>TXT</button>
+            <button type="button" class="btn" id="export-csv" disabled>CSV</button>
+            <button type="button" class="btn" id="export-json" disabled>JSON</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>URL</th>
+                <th>Domain</th>
+                <th>Jenis</th>
+                <th>Status</th>
+                <th>Judul</th>
+              </tr>
+            </thead>
+            <tbody id="results-body">
+              <tr class="empty">
+                <td colspan="5">Hasil akan muncul di sini setelah pengumpulan dimulai.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>
